@@ -7,14 +7,14 @@ alwaysApply: true
 A high-performance, polyglot microservices application to scan, identify, and value TCG cards in real-time using Go (Vision), NestJS (API), and React Native (Mobile).
 
 ## 🏗️ Phase 1: Infrastructure & Build System (Week 1)
-- [ ] **M1.1:** Bazel Workspace Initialization (Go + NestJS + TS).
-- [ ] **M1.2:** Container Orchestration with Proxy-Rotation (Docker + VPN).
-- [ ] **M1.3:** Shared DTOs & Proto Definitions (gRPC/Protocol Buffers).
+- [x] **M1.1:** Bazel Workspace Initialization (Go + NestJS + TS).
+- [x] **M1.2:** Container Orchestration with Proxy-Rotation (Docker + VPN).
+- [x] **M1.3:** Shared DTOs & Proto Definitions (gRPC/Protocol Buffers).
 
 ## 👁️ Phase 2: Computer Vision Service (Go) (Week 2-3)
-- [ ] **M2.1:** OpenCV Edge Detection & Perspective Transformation.
-- [ ] **M2.2:** Perceptual Hashing (pHash) Engine.
-- [ ] **M2.3:** Card Identification Logic & Vector Similarity Search.
+- [x] **M2.1:** OpenCV Edge Detection & Perspective Transformation.
+- [x] **M2.2:** Perceptual Hashing (pHash) Engine.
+- [x] **M2.3:** Card Identification Logic & Vector Similarity Search.
 
 ## 💰 Phase 3: Valuation & Aggregator (NestJS) (Week 4-5)
 - [ ] **M3.1:** Multi-Source Price Provider Strategy (eBay/TCGPlayer).

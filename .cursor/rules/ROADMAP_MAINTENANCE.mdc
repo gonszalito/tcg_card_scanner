@@ -1,0 +1,21 @@
+---
+alwaysApply: true
+---
+
+## Roadmap Maintenance Rules
+
+These rules ensure that `ROADMAP.mdc` stays in sync with actual project progress.
+
+- **Update on Milestone Work**
+  - Whenever you complete work that clearly maps to a roadmap milestone (e.g., M1.1, M1.2, M1.3), update the corresponding checklist item in `ROADMAP.mdc` from `[ ]` to `[x]`.
+  - If work is only partially complete, leave the checkbox unchecked and, if helpful, add a short note under the item describing what remains.
+
+- **Align with Technical Tasks**
+  - Before marking a roadmap item complete, verify that its related tasks in `TECHNICAL_TASKS.mdc` are implemented and satisfy `DEFINITION_OF_DONE.mdc` (linting, tests, infra).
+  - Do not mark a milestone as done based solely on stubs or placeholders; it should be functionally usable as intended in the roadmap description.
+
+- **Keep Phases Coherent**
+  - When you start work on a new Phase (e.g., Phase 2: Computer Vision), ensure the corresponding section in `ROADMAP.mdc` reflects that by:
+    - Checking off prerequisites from earlier phases that are effectively complete.
+    - Optionally adding sub-bullets with links or short notes to the implemented components.
+

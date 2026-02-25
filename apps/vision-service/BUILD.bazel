@@ -4,6 +4,12 @@ package(default_visibility = ["//visibility:public"])
 
 go_binary(
     name = "vision_service",
-    srcs = ["main.go"],
+    srcs = [
+        "main.go",
+        "normalize.go",
+        "phash.go",
+        "store.go",
+    ],
 )
+
 
