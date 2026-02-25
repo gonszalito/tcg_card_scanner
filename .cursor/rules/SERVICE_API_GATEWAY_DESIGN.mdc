@@ -1,0 +1,58 @@
+---
+alwaysApply: false
+---
+
+## API Gateway Design (NestJS)
+
+This rule defines the intended architecture for the NestJS API gateway.
+It connects the mobile client, vision service, and price scraper in support
+of `PROJECT_GOALS.mdc`, `ROADMAP.mdc` (Phase 3), and backend B-Tasks.
+
+### Responsibilities
+
+- Provide a stable HTTP (and optionally WebSocket) interface for mobile clients.
+- Orchestrate calls to:
+  - Vision service for identification.
+  - Price scraper for valuations.
+  - Database and Redis for persistence and caching.
+- Handle authentication/authorization and request validation.
+
+### Module Layout
+
+- Organize by domain:
+  - `AuthModule` – login, tokens, user identity.
+  - `CardsModule` – card lookups, metadata, search.
+  - `PricingModule` – valuation endpoints, historical prices, currency conversion.
+  - `CollectionModule` – digital binder, portfolio views, statistics.
+  - `HealthModule` – readiness/liveness endpoints used by infra.
+
+Each module should have its own `*.controller.ts`, `*.service.ts`, DTOs, and entities.
+
+### Validation & DTOs
+
+- All incoming payloads (body, query, params) must use DTOs with `class-validator`.
+- Configure a global `ValidationPipe` to enforce strict validation and transform inputs.
+- Define shared DTOs/interfaces for cross-service contracts in `libs/types` where useful.
+
+### Error Handling & Responses
+
+- Use Nest’s HTTP exceptions to represent client and server errors.
+- Standardize the response envelope for the API, for example:
+  - `{ success: boolean, data?: T, error?: { code: string, message: string } }`
+- Map downstream errors (vision, scraper, DB) into high-level, user-friendly error codes.
+
+### Security & Rate Limiting
+
+- Use JWT-based authentication for logged-in features (collections, portfolio).
+- Consider per-IP and per-user rate limits for sensitive endpoints (e.g., price lookups).
+- Ensure no raw secrets (API keys, DB passwords) are exposed in logs or responses.
+
+### Integration with Other Services
+
+- Vision service:
+  - Provide endpoints that accept images or references and proxy to vision-service.
+  - Attach user/context information and handle retries where appropriate.
+- Price scraper:
+  - Expose endpoints that trigger valuations or read from cached prices.
+  - Delegate scraping logic to the dedicated scraper service via internal APIs or queues.
+

@@ -1,0 +1,15 @@
+# Global Bazel configuration for the TCG Lens monorepo.
+#
+# This file intentionally contains only safe, foundational defaults.
+# Detailed tuning (remote caching, per-command flags, etc.) will be
+# added as part of the infrastructure technical tasks.
+
+build --color=yes
+build --curses=yes
+
+# Enable sandboxing where available for reproducible builds.
+build --spawn_strategy=sandboxed
+
+# TODO: Configure remote cache and execution strategy once the
+# infrastructure for it is in place.
+

@@ -1,0 +1,26 @@
+---
+alwaysApply: true
+---
+# Project: TCG Lens - Card Scanner & Valuator
+
+## 🎯 Project Goal
+To provide a seamless, real-time mobile experience for TCG (Trading Card Game) collectors to identify cards via camera and instantly retrieve accurate market valuations.
+
+## 🚀 Key Features
+
+### 1. Real-Time Vision Scanner
+* **Edge Detection:** Automatically crop the card from the camera feed.
+* **OCR (Optical Character Recognition):** Extract the Card Name, Set Number, and Rarity.
+* **Perceptual Hashing:** Match the card art against a reference database to distinguish between reprints (e.g., Base Set vs. Base Set 2).
+
+### 2. Market Valuation Engine
+* **Live Aggregation:** Fetch data from eBay (Sold Listings), TCGPlayer, and PriceCharting.
+* **Condition Grading:** Allow users to toggle between "Near Mint," "Lightly Played," and "Graded (PSA/BGS)" to see adjusted prices.
+* **Currency Conversion:** Support for USD, EUR, and IDR (given your location).
+
+### 3. Collection Management
+* **Digital Binder:** Save scanned cards to a personal inventory.
+* **Portfolio Tracking:** See the total value of your collection fluctuate over time with "Gain/Loss" charts.
+
+### 4. Advanced Networking (Proxy Support)
+* **Scraper Resilience:** Utilize a pool of ExpressVPN/OpenVPN containers to rotate IP addresses when fetching data from retail sites to avoid rate-limiting.

@@ -1,0 +1,12 @@
+# Root BUILD file for the TCG Lens monorepo.
+#
+# This is intentionally minimal and serves primarily to satisfy the
+# convention that every folder has a BUILD.bazel file.
+# Concrete build targets will be introduced alongside the relevant
+# technical tasks (e.g., Bazel monorepo setup, Go/NestJS services).
+
+package(default_visibility = ["//visibility:public"])
+
+# TODO: Add aggregate targets (e.g., //apps:all, //libs:all) once
+# per-app BUILD files define real build/test targets.
+

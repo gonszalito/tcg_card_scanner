@@ -1,0 +1,47 @@
+---
+alwaysApply: false
+---
+
+## Workflow & Branching
+
+This rule describes how work on `ROADMAP.mdc` phases and `TECHNICAL_TASKS.mdc`
+should map to branches and commits, using the commit message format you defined.
+
+### Branching
+
+- Create feature branches per task or small group of related tasks.
+- Include the roadmap/technical task identifier in the branch name, for example:
+  - `feature/I-1-bazel-monorepo-setup`
+  - `feature/V-2-phash-engine`
+  - `feature/M-1-frame-processor`
+
+### Commit Messages
+
+- Follow the milestone-prefixed format:
+  - `<milestone>: <short description>`
+  - Examples:
+    - `B: add openvpn-proxy image and run-single-container script`
+    - `C: add spawn.sh with --location list and port finder`
+- Use the appropriate prefix:
+  - `B:` / `Milestone B:` – ExpressVPN/OpenVPN foundation.
+  - `C:` / `Milestone C:` – Spawn automation & batch pool.
+  - `D:` / `Milestone D:` – Health, registry & dashboard.
+  - `docs:` – Documentation or rules only.
+  - `chore:` – Tooling, config, or non-feature changes.
+- Keep messages in the imperative mood and reasonably short.
+
+### Linking Work to Tasks
+
+- Reference the relevant roadmap or technical task in PR descriptions and/or commit bodies:
+  - Example: `Implements ROADMAP M1.1 and TECHNICAL_TASKS I-1.`
+- Keep each PR focused:
+  - Prefer multiple small PRs over one large, cross-cutting change.
+
+### Definition of Done Checklist
+
+- Before marking a task as \"Done\", confirm:
+  - Linting passes for changed areas (`golangci-lint`, `eslint`).
+  - Unit tests are updated or added for the new behavior.
+  - Any new env vars are documented in `.env.example` and, if relevant, in `ENV_AND_SECRETS.mdc`.
+  - Integration between affected services works end-to-end when applicable.
+

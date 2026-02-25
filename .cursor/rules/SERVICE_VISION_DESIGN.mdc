@@ -1,0 +1,54 @@
+---
+alwaysApply: false
+---
+
+## Vision Service Design (Go)
+
+This rule describes the intended architecture of the Go-based vision service.
+It supports the goals in `PROJECT_GOALS.mdc` (real-time scanner, perceptual hashing)
+and the V-Tasks in `TECHNICAL_TASKS.mdc` without implementing them directly.
+
+### Responsibilities
+
+- Accept frames or images from the mobile app (via the API gateway).
+- Normalize incoming card images (crop, de-skew, resize to canonical aspect ratio).
+- Extract signals for identification:
+  - Perceptual hash for art similarity.
+  - OCR features (card name, set number, rarity) when available.
+- Return a structured result that downstream services can use to look up valuations.
+
+### API Surface (High-Level)
+
+- The service should expose a small, well-defined API, for example:
+  - `NormalizeAndDescribeImage`: input is an image (or reference) plus metadata; output includes:
+    - Normalized image reference.
+    - Perceptual hash.
+    - Optional OCR fields.
+- Internally, this may be implemented as HTTP or gRPC; shared proto definitions
+  for the payloads should live in `libs/proto`.
+
+### Data Model
+
+- Store stable, derived artifacts in Postgres:
+  - Card reference records (linking hashes to canonical card metadata).
+  - Historical perceptual hashes for known cards (to support comparison).
+- Avoid storing raw images directly in the primary DB; instead:
+  - Keep image storage in a blob store or dedicated volume.
+  - Store stable references/paths and metadata in the DB.
+
+### Performance & Concurrency
+
+- Use a worker-pool model for CPU-heavy operations (edge detection, warping, hashing).
+- Bound concurrency to prevent CPU starvation and consider backpressure when queues grow.
+- Aim for latency low enough to support \"real-time\" UX in the mobile scanner:
+  - Single-frame processing should be fast enough that sending frames periodically
+    (e.g., every 500 ms) still feels responsive.
+
+### Integration Points
+
+- The API gateway should be the primary caller of the vision service.
+- The mobile client sends frames to the gateway; the gateway forwards to vision-service
+  and enriches responses with card and price information.
+- Any schema shared between vision-service and other services should be defined once
+  in `libs/types` and/or `libs/proto` and reused across languages.
+

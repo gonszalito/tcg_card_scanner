@@ -1,0 +1,109 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tcg-lens-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tcg_lens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-tcg_lens}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: tcg-lens-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # VPN / proxy container for scraping traffic.
+  # This is a placeholder only; concrete configuration (provider,
+  # credentials, routing) will be implemented as part of infra tasks.
+  vpn:
+    image: qmcgaw/gluetun
+    container_name: tcg-lens-vpn
+    restart: unless-stopped
+    environment:
+      - VPN_SERVICE_PROVIDER=${VPN_PROVIDER}
+      - OPENVPN_USER=${VPN_USERNAME}
+      - OPENVPN_PASSWORD=${VPN_PASSWORD}
+    # Allow other services to share this network stack for outbound traffic.
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "8888:8888" # optional HTTP proxy if enabled in gluetun config
+
+  # API Gateway (NestJS)
+  api-gateway:
+    build:
+      context: ./apps/api-gateway
+    container_name: tcg-lens-api-gateway
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      - NODE_ENV=development
+      - PORT=${API_GATEWAY_PORT:-3000}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-tcg_lens}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-tcg_lens}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    ports:
+      - "3000:3000"
+    # TODO: mount local code and configure a proper dev command in the Dockerfile.
+
+  # Price Scraper (NestJS worker)
+  price-scraper:
+    build:
+      context: ./apps/price-scraper
+    container_name: scraper-service
+    depends_on:
+      - redis
+      - vpn
+    # Route all outbound traffic through the vpn sidecar.
+    network_mode: "service:vpn"
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - EBAY_APP_ID=${EBAY_APP_ID}
+      - EBAY_CERT_ID=${EBAY_CERT_ID}
+      - EBAY_DEV_ID=${EBAY_DEV_ID}
+    # From TECHNICAL_TASKS I-2:
+    # `docker exec scraper-service curl https://api.ebay.com`
+    # should show a non-local IP once VPN credentials are configured.
+
+  # Vision Service (Go + OpenCV)
+  vision-service:
+    build:
+      context: ./apps/vision-service
+    container_name: tcg-lens-vision-service
+    depends_on:
+      - postgres
+    environment:
+      - VISION_SERVICE_PORT=${VISION_SERVICE_PORT:-4000}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-tcg_lens}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-tcg_lens}
+    ports:
+      - "4000:4000"
+    # TODO: add healthcheck and resource limits once the service is implemented.
+
+  # Mobile client (development-only helper service, e.g., Metro bundler)
+  mobile:
+    build:
+      context: ./apps/mobile
+    container_name: tcg-lens-mobile
+    environment:
+      - API_BASE_URL=${MOBILE_API_BASE_URL:-http://host.docker.internal:3000}
+    ports:
+      - "8081:8081" # typical Metro bundler port
+    # NOTE: Real mobile development will target physical devices/emulators,
+    # this service is mainly for a local Metro bundler / tooling container.
+
+volumes:
+  postgres_data:
+  redis_data:
+

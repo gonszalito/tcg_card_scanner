@@ -1,0 +1,35 @@
+{
+  "name": "tcg-lens-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "build": "bazel build //...",
+    "test": "bazel test //..."
+  },
+  "dependencies": {
+    "@nestjs/common": "*",
+    "@nestjs/core": "*",
+    "@nestjs/platform-express": "*",
+    "class-transformer": "*",
+    "class-validator": "*",
+    "reflect-metadata": "*",
+    "rxjs": "*",
+    "axios": "*",
+    "typescript": "*"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "*",
+    "@types/node": "*",
+    "ts-node": "*",
+    "jest": "*",
+    "@types/jest": "*",
+    "ts-jest": "*"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+

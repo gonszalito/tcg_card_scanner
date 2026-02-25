@@ -1,0 +1,55 @@
+---
+alwaysApply: false
+---
+
+## Price Scraper Design (NestJS)
+
+This rule captures how the price scraper should be structured, aligning with
+`TECHNICAL_TASKS.mdc` (I-2, B-1, B-2) and `PROJECT_GOALS.mdc` (market valuation engine).
+
+### Responsibilities
+
+- Fetch and normalize price data from external sources:
+  - eBay Sold Listings.
+  - TCGPlayer.
+  - PriceCharting.
+- Apply condition grading and currency conversion rules defined at the domain level.
+- Cache and serve normalized price snapshots to minimize rate limiting and latency.
+
+### Worker & Queue Architecture
+
+- Treat scraping as an asynchronous job:
+  - Accept scrape requests from the API gateway (e.g., via queue or internal API).
+  - Push jobs into a durable queue (Redis-backed or similar).
+  - Process jobs in worker processes with bounded concurrency.
+- Implement exponential backoff and retry for transient errors (429, 5xx).
+
+### Provider Abstraction
+
+- Define a common provider interface (e.g., `PriceProvider`) with methods like:
+  - `fetchRecentSales(cardId, condition, limit)`.
+- Implement separate providers for:
+  - eBay.
+  - TCGPlayer.
+  - PriceCharting.
+- Keep provider-specific mapping logic isolated so the core engine works with normalized data.
+
+### Circuit Breaker & VPN/Proxy Integration
+
+- Track consecutive failures (e.g., 403/429) per provider.
+- When thresholds are exceeded, open a circuit breaker and temporarily stop sending
+requests to that provider.
+- Integrate with the VPN/proxy layer described in infra tasks:
+  - Route outbound HTTP through the VPN container.
+  - On repeated failures, rotate IP / endpoint before resuming.
+
+### Caching Strategy (Redis)
+
+- Cache recent valuations per card and condition:
+  - Separate keys per provider and aggregate view.
+  - Use TTLs aligned with B-Tasks (e.g., 6-hour TTL on price lookups).
+- Ensure cache entries include sufficient metadata:
+  - Timestamp of aggregation.
+  - Source breakdown (e.g., average, median, number of samples).
+- Invalidate or refresh cache when underlying provider logic changes in a breaking way.
+

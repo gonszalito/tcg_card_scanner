@@ -1,0 +1,42 @@
+---
+alwaysApply: false
+---
+
+## Testing Strategy
+
+This rule expands the testing aspects of `DEFINITION_OF_DONE.mdc` and ties them
+to concrete expectations for each part of the system.
+
+### Unit Testing
+
+- **Vision Service (Go)**
+  - Unit test pure image-processing logic (normalization, hashing) with fixture images.
+  - Use table-driven tests and cover edge cases (noisy backgrounds, partial cards).
+
+- **API Gateway & Scraper (NestJS)**
+  - Test service classes in isolation, mocking external dependencies (DB, Redis, HTTP).
+  - Validate DTOs and custom pipes/guards with focused tests.
+
+- **Mobile (React Native)**
+  - Test critical components and hooks (e.g., scanner overlay state, condition toggles).
+  - Avoid shallow snapshot-only testing; prefer behavior-driven assertions.
+
+### Integration Testing
+
+- Test cross-service flows that are central to the product:
+  - Mobile -> Gateway -> Vision -> Gateway (card identification).
+  - Mobile -> Gateway -> Scraper/Redis (valuation lookup).
+- Use realistic test data:
+  - Sample images stored in a test fixture directory.
+  - Recorded or mocked HTTP responses from upstream APIs (eBay, TCGPlayer, etc.).
+- Run integration tests via Bazel or dedicated scripts so they can be automated in CI.
+
+### Test Data & Environments
+
+- Use deterministic, documented fixtures for:
+  - Card metadata.
+  - Price histories.
+  - Image samples (with known expected hashes).
+- Keep local test environments reproducible:
+  - `docker-compose` can be used to spin up Postgres and Redis with seed data.
+

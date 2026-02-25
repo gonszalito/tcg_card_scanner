@@ -1,0 +1,16 @@
+---
+alwaysApply: true
+---
+# ✅ Definition of Done (DoD)
+
+Before moving a task to "Done," it must pass this checklist:
+
+1. **Code Standards:** - Linting passes (`golangci-lint` / `eslint`).
+   - All environment variables documented in `.env.example`.
+2. **Testing:**
+   - Unit tests cover the core logic (e.g., price calculation math).
+   - Integration tests confirm Service A can talk to Service B via Bazel.
+3. **Infrastructure:**
+   - `docker-compose up` launches the service and its required DB/Cache.
+4. **Resilience:**
+   - Error handling: Scraper handles 403/429 errors by triggering a VPN IP rotation.

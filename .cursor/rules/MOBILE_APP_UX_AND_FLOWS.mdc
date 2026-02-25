@@ -1,0 +1,57 @@
+---
+alwaysApply: false
+---
+
+## Mobile App UX & Flows
+
+This rule translates `PROJECT_GOALS.mdc` and `ROADMAP.mdc` Phase 4 into
+concrete flows and UX expectations for the React Native mobile client.
+
+### Screen Map
+
+- **Scanner Screen**
+  - Default landing screen after onboarding/login.
+  - Fullscreen camera preview with overlay:
+    - Card framing guides.
+    - Real-time feedback (e.g., \"Align card\", \"Detecting...\", \"Card found!\").
+
+- **Card Detail & Valuation Screen**
+  - Shows identified card art, name, set, rarity, and condition controls.
+  - Displays aggregated price information with source attribution.
+
+- **Collection (Digital Binder) Screen**
+  - Grid or list of saved cards with thumbnails and key stats.
+  - Filters for set, rarity, condition, and tags.
+
+- **Portfolio Screen**
+  - High-level metrics (total value, gains/losses over time).
+  - Simple charts to visualize collection value changes.
+
+### Scanner & Frame Processing UX
+
+- The scanner should not require a manual \"Capture\" tap for normal use.
+- The camera sends frames periodically (e.g., every 500 ms) to the backend pipeline.
+- Provide clear feedback states:
+  - Idle / Ready.
+  - Detecting card edges.
+  - Identifying card.
+  - Card identified (with a quick summary and a way to open details).
+- Avoid spamming multiple identifications of the same card in quick succession
+by debouncing or recognizing stable detections.
+
+### Error & Offline States
+
+- When the network is unavailable:
+  - Show a clear, non-technical message and indicate which features are limited.
+  - Allow basic browsing of previously saved cards from local storage.
+- When identification or valuation fails:
+  - Present a helpful explanation and a retry option.
+  - Offer a way to manually search or refine card details if automated detection is uncertain.
+
+### Performance Expectations
+
+- Keep the UI responsive at or near 60fps during scanning.
+- Offload heavy work to background threads or backend services; minimize per-frame
+work done on the JS thread.
+- Use lazy loading and virtualization where appropriate (e.g., in collection lists).
+

@@ -1,0 +1,56 @@
+---
+alwaysApply: true
+---
+# 🛠️ Technical Task Breakdown & Checkpoints
+
+## 🧱 [INFRA] Infrastructure & Build
+### Task I-1: Bazel Monorepo Setup
+- **Goal:** Single command build for Go and NestJS.
+- **Task:** Configure `WORKSPACE` for `rules_go` and `rules_nodejs`. Create shared `libs/types`.
+- **🚩 Checkpoint:** Run `bazel build //...`. 
+- **Pass Criteria:** All binaries compiled and cached.
+
+### Task I-2: Proxy-Aware Scraper Network
+- **Goal:** Route scraping traffic through VPN containers to avoid 403 Forbidden errors.
+- **Task:** Setup `gluetun` (VPN) as a sidecar to the NestJS Scraper in `docker-compose`.
+- **🚩 Checkpoint:** `docker exec scraper-service curl https://api.ebay.com`.
+- **Pass Criteria:** Response returns a non-local IP and successful status.
+
+---
+
+## 📷 [VISION] Go Computer Vision Service
+### Task V-1: Card Normalization (OpenCV)
+- **Goal:** Transform a skewed camera photo into a flat 2.5:3.5 aspect ratio image.
+- **Task:** Canny Edge detection -> `ApproxPolyDP` to find corners -> `WarpPerspective`.
+- **🚩 Checkpoint:** Process a sample "tilted" photo.
+- **Pass Criteria:** Output image is cropped, upright, and readable.
+
+### Task V-2: pHash Similarity Engine
+- **Goal:** Match art regardless of lighting or minor glare.
+- **Task:** Generate 64-bit Perceptual Hash. Store in PostgreSQL with Hamming distance comparison.
+- **🚩 Checkpoint:** Compare two different photos of the same card.
+- **Pass Criteria:** Similarity score must be > 92%.
+
+---
+
+## 🏗️ [BACKEND] NestJS API & Data
+### Task B-1: eBay Browse API Provider
+- **Goal:** Fetch real-time "Sold" market data.
+- **Task:** Implement `Provider` interface. Filter by `Condition=3000` (Used) and `ListingType=Auction`.
+- **🚩 Checkpoint:** Call API with a specific Card SKU (e.g., SWSH001).
+- **Pass Criteria:** Returns a JSON array of at least 5 recent sold prices.
+
+### Task B-2: Redis Valuation Cache
+- **Goal:** Prevent API rate-limiting and improve latency.
+- **Task:** Implement `CacheInterceptor` with a 6-hour TTL on price lookups.
+- **🚩 Checkpoint:** Measure response time of first vs. second request for the same card.
+- **Pass Criteria:** Second request latency < 30ms.
+
+---
+
+## 📱 [MOBILE] React Native Client
+### Task M-1: High-Speed Frame Processor
+- **Goal:** Identify cards without requiring the user to tap "Capture."
+- **Task:** Use `react-native-vision-camera` to send frames to the Go service every 500ms.
+- **🚩 Checkpoint:** Live test on physical device.
+- **Pass Criteria:** UI remains at 60fps while background processing occurs.

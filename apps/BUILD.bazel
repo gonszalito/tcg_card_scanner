@@ -1,0 +1,4 @@
+package(default_visibility = ["//visibility:public"])
+
+# Aggregate apps package. Individual app BUILD files define their own targets.
+

@@ -1,0 +1,78 @@
+---
+alwaysApply: true
+---
+
+## Bazel & Build Conventions
+
+This rule expands `ARCHITECTURE.mdc` and `ROADMAP.mdc` Phase 1 (M1.1–M1.3) into
+practical guidance for using Bazel as the primary build and test tool.
+
+### Workspace & Directory Structure
+
+- **Workspace**
+  - The Bazel workspace is named `tcg_lens_monorepo` (see `WORKSPACE`).
+  - The repository is organized into:
+    - `apps/` – deployable services and applications.
+    - `libs/` – shared internal libraries and definitions.
+    - `infra/` – infrastructure as code, Docker, and k8s manifests.
+    - `tools/` – custom scripts and lint/build helpers.
+
+- **BUILD Files**
+  - Every directory that contains buildable/testable code must have a `BUILD.bazel` file.
+  - Even placeholder directories should have a minimal `BUILD.bazel` with at least a `package()` declaration.
+
+---
+
+### Targets by Area
+
+- **Apps**
+  - `apps/mobile`: targets for the React Native application and supporting tooling.
+  - `apps/api-gateway`: NestJS HTTP API service.
+  - `apps/vision-service`: Go service for computer vision and perceptual hashing.
+  - `apps/price-scraper`: NestJS worker service for scraping and aggregation.
+
+- **Libs**
+  - `libs/types`: shared interfaces and structs for TS and Go.
+  - `libs/proto`: protobuf definitions and generated code targets.
+  - `libs/common-ui`: shared web/mobile UI components.
+
+---
+
+### Go Targets (Vision Service)
+
+- Use `go_library` for reusable packages and `go_binary` for service entrypoints.
+- Group packages by domain (e.g., `normalize`, `hash`, `ocr`) and expose a small surface in the main binary.
+- Example (conceptual) structure:
+  - `//apps/vision-service:vision_service` (entrypoint binary).
+  - `//apps/vision-service/normalize:go_default_library`.
+  - `//apps/vision-service/hash:go_default_library`.
+
+---
+
+### TypeScript / Node Targets (NestJS & React Native)
+
+- Use appropriate Node/TS rules (`ts_project`, `nodejs_binary`, etc.) once wired into `WORKSPACE`.
+- For NestJS services:
+  - Define a top-level binary target per app (e.g., `//apps/api-gateway:server`).
+  - Create library targets for feature modules where it improves reuse or testability.
+- For React Native:
+  - Treat Metro bundler / CLI entrypoints as binaries, with tests built from individual component libraries.
+
+---
+
+### Recommended Commands
+
+- **Build everything**
+  - `bazel build //...`
+
+- **Build a single app**
+  - `bazel build //apps/api-gateway:all`
+  - `bazel build //apps/vision-service:all`
+
+- **Run tests only**
+  - `bazel test //...`
+  - `bazel test //apps/vision-service/...`
+
+These conventions ensure that as technical tasks (I-1, V-Tasks, B-Tasks, M-Tasks)
+are implemented, they integrate cleanly into a single, cache-friendly build graph.
+

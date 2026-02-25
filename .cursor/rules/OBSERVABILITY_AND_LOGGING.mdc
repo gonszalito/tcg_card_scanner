@@ -1,0 +1,37 @@
+---
+alwaysApply: false
+---
+
+## Observability & Logging
+
+This rule ensures that all services are instrumented with logging, metrics,
+and health checks, supporting reliability goals in `DEFINITION_OF_DONE.mdc`
+and infra plans in `ROADMAP.mdc`.
+
+### Logging Conventions
+
+- Use structured logging with consistent fields:
+  - `requestId`, `userId` (where applicable), `cardId`, `source` (e.g., `ebay`).
+- Log at boundaries:
+  - Incoming requests and responses (at a summarized level).
+  - External API calls and their outcomes.
+  - Significant domain events (card identified, valuation computed).
+- Avoid logging secrets, raw tokens, or full cardholder-like data.
+
+### Metrics
+
+- Each service should expose basic metrics, such as:
+  - Request latency and error rates by endpoint.
+  - Queue depth and processing times for scraper workers.
+  - Similarity scores distribution for vision matches (for monitoring quality).
+- Use these metrics to inform tuning (worker counts, timeouts, caching TTLs).
+
+### Health & Readiness
+
+- Implement lightweight endpoints or checks per service:
+  - Liveness: process is running.
+  - Readiness: dependencies (DB, Redis, upstream services) are reachable.
+- Use these endpoints for:
+  - `docker-compose` healthchecks.
+  - Future orchestration (e.g., Kubernetes readiness/liveness probes).
+

@@ -1,0 +1,41 @@
+---
+alwaysApply: true
+---
+
+## 💻 Coding Patterns
+
+### Go (Vision Service)
+- **Concurrency:** Use a Worker Pool pattern to limit how many images are processed at once to prevent CPU spikes.
+- **Error Handling:** Avoid `panic`. Wrap errors with context to track which stage of the vision pipeline failed.
+
+### NestJS (Gateway & Scraper)
+- **Validation:** Use `class-validator` on all incoming mobile requests.
+- **Resilience:** Implement the **Circuit Breaker** pattern for the Scraper. If eBay returns five 403 errors, stop trying for 5 minutes and rotate the VPN IP.
+
+### Bazel (Build System)
+- **Granularity:** Every folder should have a `BUILD.bazel` file.
+- **Caching:** Leverage Bazel's remote caching to ensure that if a library hasn't changed, it isn't recompiled.
+
+### Repoitory Structure
+/tcg-lens-monorepo
+├── .bazelrc                # Global Bazel configuration
+├── WORKSPACE               # External dependencies (rules_go, rules_nodejs, etc.)
+├── docker-compose.yml      # Local orchestration for dev (Redis, Postgres, VPN)
+│
+├── apps/                   # Deployable applications
+│   ├── mobile/             # React Native (TypeScript)
+│   ├── api-gateway/        # NestJS (Entry point & User Logic)
+│   ├── vision-service/     # Go (OpenCV & Image Hashing)
+│   └── price-scraper/      # NestJS (Worker routed through VPN)
+│
+├── libs/                   # Shared code (Internal libraries)
+│   ├── types/              # Shared TS interfaces and Go structs
+│   ├── proto/              # Protobuf definitions for gRPC/Internal communication
+│   └── common-ui/          # Shared React components/styles
+│
+├── infra/                  # Infrastructure as Code
+│   ├── docker/             # Custom Dockerfiles (e.g., Go + OpenCV base image)
+│   └── k8s/                # Kubernetes manifests (if scaling later)
+│
+└── tools/                  # Custom scripts and Bazel macros
+    └── linters/            # Global linting configs (ESLint, Golangci-lint)

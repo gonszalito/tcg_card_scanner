@@ -1,0 +1,86 @@
+---
+alwaysApply: true
+---
+
+## Coding Standards
+
+This document defines day-to-day coding conventions for the TCG Lens monorepo.
+It complements `PROJECT_GOALS.mdc`, `ARCHITECTURE.mdc`, and `TECHNICAL_TASKS.mdc`
+by specifying how Go, NestJS, and React Native code should look and behave.
+
+### General Guidelines
+
+- **Naming**
+  - Use descriptive, intention-revealing names (no `tmp`, `data1`, `foo`).
+  - Prefer `camelCase` for variables/functions, `PascalCase` for types/classes.
+  - Keep file names consistent within each stack (e.g., `card.service.ts`, `card_controller.go`).
+
+- **Error Handling**
+  - Prefer explicit error values and typed exceptions over generic `any`/string errors.
+  - Attach contextual information (IDs, key parameters) to errors and logs at boundaries.
+
+- **Testing**
+  - Every non-trivial function should have at least one unit test once its feature is implemented.
+  - Keep tests co-located (e.g., `*.test.ts`, `*_test.go`, `*.test.tsx`) and give them descriptive names.
+
+---
+
+### Go (Vision Service)
+
+- **Panic Avoidance**
+  - Do **not** use `panic` for normal error conditions.
+  - Return `error` values and wrap them with context using `fmt.Errorf` or an error library.
+
+- **Concurrency**
+  - Use a worker-pool model for CPU-heavy image operations.
+  - Limit concurrent workers based on CPU cores (e.g., \(workers \approx 2 \times \text{numCPU}\)).
+  - Ensure all goroutines are tracked and can be shut down cleanly (contexts with cancellation).
+
+- **Packages & Layout**
+  - Group code by domain (e.g., `normalize`, `hash`, `ocr`) rather than by layer.
+  - Avoid large `utils` packages; prefer small, cohesive packages with clear responsibilities.
+
+- **Logging**
+  - Use structured logging (fields for card IDs, request IDs, etc.) rather than plain `Println`.
+  - Log at boundaries: incoming requests, external API calls, DB operations, and worker errors.
+
+---
+
+### TypeScript / NestJS (API Gateway & Price Scraper)
+
+- **Modules & Providers**
+  - Organize by domain feature: `cards`, `pricing`, `collection`, `auth`, `scraper`.
+  - Use `*.module.ts`, `*.service.ts`, `*.controller.ts`, `*.entity.ts` naming consistently.
+  - Keep controllers thin; move logic into injectable services.
+
+- **DTOs & Validation**
+  - For any request body, query, or params, define a DTO class with `class-validator` decorators.
+  - Use `ValidationPipe` globally to enforce strict validation.
+
+- **Error Handling**
+  - Prefer Nest's HTTP exceptions (`BadRequestException`, `UnauthorizedException`, etc.).
+  - Wrap external API/DB errors at the edge into domain-specific errors before bubbling up.
+
+- **Type Safety**
+  - Enable strict TypeScript flags and avoid `any`.
+  - Define shared interfaces and types in `libs/types` when used by multiple services.
+
+---
+
+### React Native (Mobile App)
+
+- **Component Style**
+  - Prefer functional components with React hooks over class components.
+  - Break large screens into smaller, reusable components (e.g., `ScanOverlay`, `PriceSummary`).
+
+- **State Management**
+  - Keep local UI state (`useState`) within components where possible.
+  - Use a predictable state management approach (e.g., context or a lightweight store) only for cross-screen state like user/session and collection.
+
+- **Performance**
+  - Avoid expensive computations or network calls in render paths; use `useMemo`/`useCallback` when appropriate.
+  - Ensure camera and frame-processing code stays off the main UI thread where possible.
+
+- **Styling**
+  - Use a consistent design system (colors, typography, spacing) via shared style modules or components in `libs/common-ui`.
+

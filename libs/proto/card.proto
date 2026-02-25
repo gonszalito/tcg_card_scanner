@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package tcglens.card.v1;
+
+// Placeholder proto for future gRPC/internal APIs.
+// Real fields will align with SERVICE_VISION_DESIGN and backend needs.
+
+message CardIdentification {
+  string id = 1;
+  string name = 2;
+  string set_code = 3;
+  string rarity = 4;
+}
+
